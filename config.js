@@ -5,12 +5,12 @@ window.Animora = window.Animora || {};
 Animora.config = {
   appName: 'Animora Studio',
   tagline: 'From Imagination to Animation.',
-  version: '0.1.0',
-  patch: 1,
-  patchName: 'Foundation and Dashboard',
+  version: '0.2.0',
+  patch: 2,
+  patchName: 'Story Studio',
 
   // Version of the backup file layout. Raise it only if the layout changes.
-  backupFormat: 1,
+  backupFormat: 2,
 
   statuses: [
     { id: 'planning',    label: 'Planning' },
@@ -23,7 +23,7 @@ Animora.config = {
   modules: [
     { id: 'dashboard',  label: 'Dashboard',        route: '#/dashboard', available: true },
     { id: 'projects',   label: 'Projects',         route: '#/projects',  available: true },
-    { id: 'story',      label: 'Story Studio',     patch: 2 },
+    { id: 'story',      label: 'Story Studio',     route: '#/story',     available: true },
     { id: 'characters', label: 'Character Studio', patch: 3 },
     { id: 'voices',     label: 'Voice Studio',     patch: 4 },
     { id: 'scenes',     label: 'Scene Director',   patch: 5 },

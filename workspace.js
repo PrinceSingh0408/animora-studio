@@ -18,6 +18,7 @@
         return;
       }
       const history = await A.store.listHistory(p.id);
+      const sc = await A.storyStore.counts(p.id);
 
       const statusOptions = A.config.statuses.map(function (s) {
         return '<option value="' + s.id + '"' + (s.id === p.status ? ' selected' : '') + '>' + esc(s.label) + '</option>';
@@ -56,7 +57,11 @@
           row('Project ID', p.id) +
         '</dl>' +
         '<label class="field"><span>Change status</span><select id="ws-status">' + statusOptions + '</select></label></section>' +
-        '<section class="panel"><h2>Studio modules</h2>' +
+        '<section class="panel"><h2>Story Studio</h2>' +
+          '<p class="muted">' + (sc.hasStory ? sc.episodes + ' episode' + (sc.episodes === 1 ? '' : 's') + ' \u00B7 ' + sc.scenes + ' scene' + (sc.scenes === 1 ? '' : 's')
+            : 'No story written yet.') + '</p>' +
+          '<a class="btn btn-primary" href="#/story/' + encodeURIComponent(p.id) + '">' + (sc.hasStory ? 'Open story' : 'Start writing the story') + '</a></section>' +
+        '<section class="panel"><h2>Other studio modules</h2>' +
           '<p class="muted small">These are not built yet. They will be added in later patches.</p>' +
           '<div class="modules">' + modules + '</div></section>' +
         '<section class="panel"><h2>History</h2>' + hist + '</section>';

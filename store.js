@@ -121,7 +121,8 @@
   }
 
   function deleteProject(id) {
-    return db.run(['projects', 'history'], 'readwrite', async function (tx) {
+    return db.run(['projects', 'history', 'stories', 'episodes', 'scenes'], 'readwrite', async function (tx) {
+      await A.storyStore.wipeInTx(tx, id);
       await db.req(tx.objectStore('projects').delete(id));
       const hs = tx.objectStore('history');
       const keys = await db.req(hs.index('projectId').getAllKeys(id));
@@ -155,13 +156,18 @@
 
   // projectIds = optional list; leave out to back up everything.
   function buildBackup(projectIds) {
-    return db.run(['projects', 'history'], 'readonly', async function (tx) {
+    return db.run(['projects', 'history', 'stories', 'episodes', 'scenes'], 'readonly', async function (tx) {
       let projects = await db.req(tx.objectStore('projects').getAll());
       let history = await db.req(tx.objectStore('history').getAll());
+      let stories = await db.req(tx.objectStore('stories').getAll());
+      let episodes = await db.req(tx.objectStore('episodes').getAll());
+      let scenes = await db.req(tx.objectStore('scenes').getAll());
       if (projectIds) {
         const set = new Set(projectIds);
+        const keep = function (x) { return set.has(x.projectId); };
         projects = projects.filter(function (p) { return set.has(p.id); });
-        history = history.filter(function (h) { return set.has(h.projectId); });
+        history = history.filter(keep); stories = stories.filter(keep);
+        episodes = episodes.filter(keep); scenes = scenes.filter(keep);
       }
       return {
         app: 'animora-studio',
@@ -169,9 +175,12 @@
         appVersion: cfg.version,
         dbVersion: db.DB_VERSION,
         exportedAt: util.now(),
-        counts: { projects: projects.length, history: history.length },
+        counts: { projects: projects.length, history: history.length, stories: stories.length, episodes: episodes.length, scenes: scenes.length },
         projects: projects,
-        history: history
+        history: history,
+        stories: stories,
+        episodes: episodes,
+        scenes: scenes
       };
     });
   }
@@ -207,7 +216,28 @@
       .map(normalizeHistory)
       .filter(function (h) { return h && seen.has(h.projectId); });
 
-    return { projects: projects, history: history, skipped: skipped, exportedAt: data.exportedAt || null };
+    // Story data (backup format 2). Older backups simply have none of it.
+    const SS = A.storyStore;
+    function clean(list, normalize, label, ok) {
+      const out = [];
+      (Array.isArray(list) ? list : []).forEach(function (raw, i) {
+        try {
+          const rec = normalize(raw);
+          if (!seen.has(rec.projectId)) return;
+          if (ok && !ok(rec)) throw new Error('its parent is missing');
+          out.push(rec);
+        } catch (e) { skipped.push(label + ' #' + (i + 1) + ': ' + e.message); }
+      });
+      return out;
+    }
+    const stories = clean(data.stories, SS.normalizeStory, 'Story');
+    const storyIds = new Set(stories.map(function (s) { return s.id; }));
+    const episodes = clean(data.episodes, SS.normalizeEpisode, 'Episode', function (e) { return storyIds.has(e.storyId); });
+    const episodeIds = new Set(episodes.map(function (e) { return e.id; }));
+    const scenes = clean(data.scenes, SS.normalizeScene, 'Scene', function (s) { return episodeIds.has(s.episodeId); });
+
+    return { projects: projects, history: history, stories: stories, episodes: episodes, scenes: scenes,
+             skipped: skipped, exportedAt: data.exportedAt || null };
   }
 
   // Compares the backup with what is already saved.
@@ -227,7 +257,7 @@
 
   // mode: 'new_only' (keep existing) or 'overwrite' (replace existing).
   function applyImport(parsed, mode) {
-    return db.run(['projects', 'history'], 'readwrite', async function (tx) {
+    return db.run(['projects', 'history', 'stories', 'episodes', 'scenes'], 'readwrite', async function (tx) {
       const ps = tx.objectStore('projects');
       const hs = tx.objectStore('history');
       const t = util.now();
@@ -239,6 +269,14 @@
         if (exists && mode !== 'overwrite') { kept++; continue; }
         await db.req(ps.put(p));
         imported.add(p.id);
+        // Replace the saved story only if the backup actually contains story data for this project.
+        const mine = function (x) { return x.projectId === p.id; };
+        if (parsed.stories.some(mine)) {
+          await A.storyStore.wipeInTx(tx, p.id);
+          for (const s of parsed.stories.filter(mine)) await db.req(tx.objectStore('stories').put(s));
+          for (const e of parsed.episodes.filter(mine)) await db.req(tx.objectStore('episodes').put(e));
+          for (const sc of parsed.scenes.filter(mine)) await db.req(tx.objectStore('scenes').put(sc));
+        }
         if (exists) replaced++; else added++;
         await db.req(hs.add(historyEntry(
           p.id, 'imported', exists ? 'Restored from a backup file (replaced the saved copy)' : 'Imported from a backup file', t)));

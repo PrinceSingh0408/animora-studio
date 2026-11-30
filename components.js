@@ -77,5 +77,16 @@
     });
   }
 
-  A.components = { badge: badge, cover: cover, metaLine: metaLine, projectCard: projectCard, bindProjectActions: bindProjectActions };
+  // A leading newline is always added: browsers drop the first newline inside <textarea>,
+  // so this keeps text that starts with a blank line exactly as the user wrote it.
+  function textarea(label, name, value, rows, hint) {
+    return '<label class="field"><span>' + esc(label) + '</span><textarea name="' + name + '" rows="' + rows +
+      '" maxlength="30000">\n' + esc(value) + '</textarea>' + (hint ? '<small class="muted">' + esc(hint) + '</small>' : '') + '</label>';
+  }
+  function textInput(label, name, value, max, placeholder) {
+    return '<label class="field"><span>' + esc(label) + '</span><input type="text" name="' + name + '" maxlength="' + max +
+      '" value="' + esc(value) + '"' + (placeholder ? ' placeholder="' + esc(placeholder) + '"' : '') + '></label>';
+  }
+
+  A.components = { textarea: textarea, textInput: textInput, badge: badge, cover: cover, metaLine: metaLine, projectCard: projectCard, bindProjectActions: bindProjectActions };
 })();

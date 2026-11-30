@@ -1,6 +1,6 @@
 # Animora Studio - "From Imagination to Animation."
 
-Patch 01: Foundation and Dashboard. Works with no server, no build, no paid service.
+Patch 02: Story Studio (includes Patch 01 Dashboard). Works with no server, no build, no paid service.
 
 ## Put it on your phone (pick ONE way)
 
@@ -34,3 +34,19 @@ Please tell me exactly what happened on each step, with a screenshot of anything
 ## Important
 - Projects are stored only in this browser. Export a backup regularly.
 - Nothing is uploaded anywhere. No API keys are used in Patch 01.
+
+## Updating the website with a new patch (GitHub, phone)
+1. Extract the new zip.
+2. In your repository tap **Add file > Upload files**.
+3. Choose ALL the files from the extracted folder (same names replace the old ones).
+4. Tap **Commit changes**. Wait 1-2 minutes.
+5. Open the site in Chrome and refresh. In **Settings > About** the version must say 0.2.0. If it still says 0.1.0, close the tab, reopen the link and refresh again.
+
+Your projects stay safe: the app upgrades its database by itself.
+
+## Story Studio test (5 minutes)
+1. Open a project, tap **Start writing the story**. Type in Premise. After a moment the bar says "Saved at ...".
+2. Tap **+ Episode**, rename it, tap back. The new name is in the list.
+3. Open the episode, tap **+ Scene**, add one **+ Narration** and two **+ Dialogue** lines.
+4. Refresh the page. Everything is still there.
+5. Settings > Export all projects. Your story is inside the backup file.

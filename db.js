@@ -22,6 +22,20 @@
       history.createIndex('at', 'at');
 
       db.createObjectStore('meta', { keyPath: 'key' });
+    },
+
+    // Version 2 (Patch 02 - Story Studio)
+    function v2(db) {
+      const stories = db.createObjectStore('stories', { keyPath: 'id' });
+      stories.createIndex('projectId', 'projectId');
+
+      const episodes = db.createObjectStore('episodes', { keyPath: 'id' });
+      episodes.createIndex('projectId', 'projectId');
+      episodes.createIndex('storyId', 'storyId');
+
+      const scenes = db.createObjectStore('scenes', { keyPath: 'id' });
+      scenes.createIndex('projectId', 'projectId');
+      scenes.createIndex('episodeId', 'episodeId');
     }
   ];
 

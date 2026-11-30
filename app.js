@@ -37,7 +37,7 @@
   }
 
   function markActive(name) {
-    const id = name === 'project' ? 'projects' : name;
+    const id = name === 'project' ? 'projects' : (name === 'episode' || name === 'scene') ? 'story' : name;
     document.querySelectorAll('#drawer-nav .nav-item[data-id]').forEach(function (a) {
       a.classList.toggle('active', a.dataset.id === id);
       if (a.dataset.id === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -57,7 +57,16 @@
   }
 
   let lastName = null;
+  let currentHash = location.hash;
+  // Returns false (and changes nothing on screen) if unsaved text could not be saved.
   async function route(keepScroll) {
+    const saved = await A.autosave.flushAll();
+    if (!saved) {
+      A.ui.toast('Your latest changes are not saved yet, so you stayed on this page.', 'error', 6000);
+      return false;
+    }
+    A.autosave.reset();
+
     const r = parseHash();
     const view = A.views[r.name];
     closeMenu();
@@ -69,7 +78,7 @@
 
     if (!view) {
       el.innerHTML = '<div class="empty"><h3>Page not found</h3><a class="btn btn-primary" href="#/dashboard">Go to dashboard</a></div>';
-      return;
+      return true;
     }
     el.innerHTML = '<p class="muted loading">Loading...</p>';
     const ctx = { id: r.id, query: r.query, refresh: function (leave) { if (!leave) route(true); else route(); } };
@@ -85,6 +94,8 @@
     }
     if (!keepScroll || lastName !== r.name) window.scrollTo(0, 0);
     lastName = r.name;
+    currentHash = location.hash;
+    return true;
   }
 
   /* ---------- Actions used by several screens ---------- */
@@ -133,7 +144,12 @@
         '<br><small>Tips: do not use private/incognito mode, and make sure browser storage is not blocked.</small>';
       return;
     }
-    window.addEventListener('hashchange', function () { route(); });
+    let reverting = false;
+    window.addEventListener('hashchange', async function () {
+      if (reverting) { reverting = false; return; }
+      const ok = await route();
+      if (!ok) { reverting = true; location.hash = currentHash; }
+    });
     route();
   }
 

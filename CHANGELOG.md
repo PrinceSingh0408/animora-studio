@@ -1,5 +1,48 @@
 # Animora Studio - Changelog
 
+## Patch 02 - Story Studio (v0.2.0) - 2026-11-30
+
+### Completed features
+- Story Studio: one story per project with title, genre, language, premise, summary, main plot, main conflict, beginning, middle, ending
+- Episodes: add, rename, outline, reorder (up/down), delete with confirmation (says how many scenes go with it)
+- Scenes: add, title, summary, reorder, delete with confirmation
+- Script editor: dialogue lines (speaker + text) and narration lines, reorder, change type, delete (asks if the line has text)
+- Speaker name suggestions taken from other scenes in the same project
+- Autosave about 1.2 s after typing stops, plus on leaving the page; "Save now" button; honest status (Unsaved / Saving / Saved at / NOT saved)
+- Overwrite protection: if the same item was changed in another tab, you choose Keep mine / Use saved / Decide later. Nothing is overwritten silently.
+- Leaving a screen while a save is failing is blocked, so typed text is not lost
+- Writing is never trimmed or reformatted (leading blank lines and indents are kept)
+- Workspace shows story counts and a button to open the story
+- Backup format 2 includes stories, episodes, scenes. Format 1 backups still import. Overwriting a project from a backup that has no story keeps your local story.
+- Deleting a project also deletes its story data
+
+### Files created
+storyStore.js, autosave.js, story.js, episode.js, scene.js
+
+### Files modified
+index.html, config.js, db.js, store.js, backup.js, components.js, app.js, workspace.js, styles.css, README.md, CHANGELOG.md, PROJECT_STATE.md
+
+### Database changes
+- Version 2 (upgrade from 1, existing data untouched): new stores `stories`, `episodes`, `scenes` (each indexed by projectId; episodes also by storyId; scenes also by episodeId)
+- Story/episode/scene records carry `rev` (save counter) for overwrite protection
+
+### Testing
+- Source: node --check on every JS file
+- Automated browser test (headless desktop Chrome, 360px touch screen): 40 checks, run 4 times, all passed. Includes a real upgrade from a Patch 01 database with projects already in it.
+- Patch 01 regression test: 34/35; the one difference is expected (menu now has 5 planned modules, not 6)
+- NOT tested on a real Android phone
+
+### Known limitations
+- Scenes cannot be moved between episodes yet
+- No character list yet: speaker names are free text until Patch 03
+- No search inside scripts yet
+- No undo. Deleted episodes/scenes are gone for good (export a backup first)
+- Data lives only in this browser; export backups regularly
+
+### Next patch
+Patch 03 - Character Studio
+
+---
 ## Patch 01 - Foundation and Dashboard (v0.1.0) - 2026-11-29
 
 ### Completed features

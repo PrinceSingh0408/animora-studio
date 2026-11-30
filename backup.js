@@ -68,6 +68,7 @@
       '<li><b>File:</b> ' + esc(file.name) + '</li>' +
       (parsed.exportedAt ? '<li><b>Made on:</b> ' + esc(util.fmtDateTime(parsed.exportedAt)) + '</li>' : '') +
       '<li><b>Projects in file:</b> ' + parsed.projects.length + '</li>' +
+      '<li><b>Story data:</b> ' + parsed.episodes.length + ' episodes, ' + parsed.scenes.length + ' scenes</li>' +
       '<li><b>New to this phone:</b> ' + plan.fresh.length + '</li>' +
       '<li><b>Already here:</b> ' + plan.conflicts.length +
         (plan.newerHere ? ' (' + plan.newerHere + ' changed more recently on this phone)' : '') + '</li>' +
@@ -75,7 +76,7 @@
       '</ul>';
     if (hasConf) {
       body += '<p class="modal-text">Nothing is overwritten unless you choose it. ' +
-        '<b>Import new only</b> keeps your saved copies. <b>Overwrite</b> replaces them with the file’s version.</p>';
+        '<b>Import new only</b> keeps your saved copies. <b>Overwrite</b> replaces them with the file’s version. A project’s story is replaced only if the file contains one.</p>';
     }
 
     const actions = [{ label: 'Cancel', value: 'cancel' }];
