@@ -36,6 +36,16 @@
       const scenes = db.createObjectStore('scenes', { keyPath: 'id' });
       scenes.createIndex('projectId', 'projectId');
       scenes.createIndex('episodeId', 'episodeId');
+    },
+
+    // Version 3 (Patch 03 - Character Studio)
+    function v3(db) {
+      const characters = db.createObjectStore('characters', { keyPath: 'id' });
+      characters.createIndex('projectId', 'projectId');
+
+      const images = db.createObjectStore('characterImages', { keyPath: 'id' });
+      images.createIndex('projectId', 'projectId');
+      images.createIndex('characterId', 'characterId');
     }
   ];
 
